@@ -1,0 +1,100 @@
+benchmark:
+  domain_shift_levels:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+  methods:
+  - baseline
+  - fine_tuning
+  - mmd
+  - dann
+  - dann_mmd
+  n_seeds: 3
+dann:
+  discriminator_hidden: 1024
+  discriminator_lr: 0.0001
+  grl_alpha: 10.0
+  lambda_domain: 1.0
+  n_discriminator_layers: 3
+data:
+  image_size: 224
+  n_classes: 10
+  n_real_test: 1000
+  n_real_train: 500
+  n_synthetic_train: 5000
+  n_synthetic_val: 500
+  real_dir: data/real
+  synthetic_dir: data/synthetic
+domain_randomization:
+  blur_kernel_range:
+  - 3
+  - 7
+  blur_prob: 0.3
+  brightness_range:
+  - 0.5
+  - 1.5
+  contrast_range:
+  - 0.7
+  - 1.3
+  hue_range:
+  - -0.1
+  - 0.1
+  lighting_angles:
+  - 0
+  - 45
+  - 90
+  - 135
+  - 180
+  - 225
+  - 270
+  - 315
+  n_textures: 50
+  noise_std_range:
+  - 0.0
+  - 0.05
+  texture_swap_prob: 0.4
+evaluation:
+  environments:
+  - source
+  - target_easy
+  - target_medium
+  - target_hard
+  metrics:
+  - accuracy
+  - f1_macro
+  - f1_weighted
+  - domain_gap
+  tsne_perplexity: 30
+fine_tuning:
+  epochs: 20
+  freeze_backbone: true
+  learning_rate: 5.0e-05
+logging:
+  log_interval: 10
+  output_dir: outputs
+  save_best: true
+  save_last: true
+mmd:
+  kernel_bandwidths:
+  - 0.1
+  - 1.0
+  - 10.0
+  - 100.0
+  lambda_mmd: 0.5
+model:
+  backbone: resnet18
+  dropout: 0.3
+  feature_dim: 256
+  hidden_dim: 128
+  pretrained: false
+training:
+  batch_size: 64
+  epochs: 50
+  grad_clip: 1.0
+  learning_rate: 0.0001
+  lr_scheduler: cosine
+  seed: 42
+  warmup_epochs: 5
+  weight_decay: 0.0001

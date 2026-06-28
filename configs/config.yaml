@@ -1,0 +1,83 @@
+# ─────────────────────────────────────────────
+# Sim-to-Real Domain Adaptation Benchmark Config
+# ─────────────────────────────────────────────
+
+# ── Data ──────────────────────────────────────
+data:
+  n_synthetic_train: 5000
+  n_synthetic_val:   500
+  n_real_train:      500      # small labeled real set for fine-tuning
+  n_real_test:       1000
+  n_classes:         10
+  image_size:        224
+  synthetic_dir:     "data/synthetic"
+  real_dir:          "data/real"
+
+# ── Domain Randomization ──────────────────────
+domain_randomization:
+  brightness_range:  [0.5, 1.5]
+  contrast_range:    [0.7, 1.3]
+  hue_range:         [-0.1, 0.1]
+  noise_std_range:   [0.0, 0.05]
+  blur_prob:         0.3
+  blur_kernel_range: [3, 7]
+  texture_swap_prob: 0.4
+  n_textures:        50        # number of background textures to randomize over
+  lighting_angles:   [0, 45, 90, 135, 180, 225, 270, 315]
+
+# ── Model ─────────────────────────────────────
+model:
+  backbone:          "resnet50"
+  pretrained:        true
+  feature_dim:       2048
+  hidden_dim:        512
+  dropout:           0.3
+
+# ── Training ──────────────────────────────────
+training:
+  epochs:            50
+  batch_size:        64
+  learning_rate:     1e-4
+  weight_decay:      1e-4
+  lr_scheduler:      "cosine"
+  warmup_epochs:     5
+  grad_clip:         1.0
+  seed:              42
+
+# ── DANN ──────────────────────────────────────
+dann:
+  lambda_domain:     1.0        # domain loss weight
+  grl_alpha:         10.0       # GRL saturation coefficient
+  discriminator_lr:  1e-4
+  n_discriminator_layers: 3
+  discriminator_hidden: 1024
+
+# ── MMD ───────────────────────────────────────
+mmd:
+  lambda_mmd:        0.5        # MMD loss weight
+  kernel_bandwidths: [0.1, 1.0, 10.0, 100.0]  # multi-scale RBF
+
+# ── Fine-tuning ───────────────────────────────
+fine_tuning:
+  freeze_backbone:   true       # freeze backbone, only train head
+  epochs:            20
+  learning_rate:     5e-5
+
+# ── Evaluation ────────────────────────────────
+evaluation:
+  metrics:           ["accuracy", "f1_macro", "f1_weighted", "domain_gap"]
+  tsne_perplexity:   30
+  environments:      ["source", "target_easy", "target_medium", "target_hard"]
+
+# ── Logging ───────────────────────────────────
+logging:
+  output_dir:        "outputs"
+  log_interval:      10         # steps
+  save_best:         true
+  save_last:         true
+
+# ── Benchmark ────────────────────────────────
+benchmark:
+  methods:           ["baseline", "fine_tuning", "mmd", "dann", "dann_mmd"]
+  n_seeds:           3          # run each method with 3 seeds for variance
+  domain_shift_levels: [0.0, 0.25, 0.5, 0.75, 1.0]
